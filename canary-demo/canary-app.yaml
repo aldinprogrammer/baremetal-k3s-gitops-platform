@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: canary-demo
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: canary-app
+  namespace: canary-demo
+spec:
+  replicas: 4
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: canary-app
+  template:
+    metadata:
+      labels:
+        app: canary-app
+    spec:
+      containers:
+      - name: whoami
+        image: traefik/whoami
+        env:
+        - name: WHOAMI_NAME
+          value: "VERSI-2-CANARY"
+        ports:
+        - containerPort: 80
+  strategy:
+    canary:
+      steps:
+      - setWeight: 25      # Langkah 1: Rilis 25% (1 dari 4 pod = V2)
+      - pause: {}          # Langkah 2: Berhenti total tunggu persetujuan Anda!
+      - setWeight: 50      # Langkah 3: Naik 50% (2 dari 4 pod = V2)
+      - pause: {duration: 15s} # Langkah 4: Tahan 15 detik, lalu otomatis 100%!
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: canary-svc
+  namespace: canary-demo
+spec:
+  selector:
+    app: canary-app
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: canary-ingress
+  namespace: canary-demo
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: canary.treo.my.id
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: canary-svc
+            port:
+              number: 80

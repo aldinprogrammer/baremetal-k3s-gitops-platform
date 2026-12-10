@@ -1,0 +1,19 @@
+# Terraform sensitive & state files (WAJIB DIABAIKAN!)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+.terraform.lock.hcl
+
+# Plaintext secrets & credentials
+**/secret.yaml
+**/secrets.yaml
+*.pem
+*.key
+*credentials*.json
+
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+.vscode/

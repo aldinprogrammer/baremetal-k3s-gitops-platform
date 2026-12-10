@@ -1,0 +1,41 @@
+name: Build and Update GitOps
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Source Code
+      uses: actions/checkout@v3
+
+    - name: Login to DockerHub
+      uses: docker/login-action@v2
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    - name: Build and Push Docker Image
+      uses: docker/build-push-action@v4
+      with:
+        context: .
+        push: true
+        tags: ${{ secrets.DOCKER_USERNAME }}/web-app:${{ github.sha }}
+
+    - name: Update Kubernetes Manifests
+      run: |
+        # GANTI "USERNAME_GITHUB_ANDA" DI BAWAH INI DENGAN USERNAME GITHUB ANDA
+        git clone https://${{ secrets.GITOPS_TOKEN }}@github.com/aldinprogrammer/k8s-manifests.git
+        cd k8s-manifests
+        
+        # Script untuk mengubah versi Image dengan versi commit terbaru
+        sed -i "s|image: .*|image: ${{ secrets.DOCKER_USERNAME }}/web-app:${{ github.sha }}|g" deployment.yaml
+        
+        # Commit dan Push otomatis ke repo k8s-manifests
+        git config user.name "CI Bot"
+        git config user.email "bot@ci.com"
+        git add deployment.yaml
+        git commit -m "Auto-update image tag to ${{ github.sha }}"
+        git push

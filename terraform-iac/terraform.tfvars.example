@@ -1,0 +1,6 @@
+# Copy this file to "terraform.tfvars" and fill in your actual credentials.
+# NEVER commit your real "terraform.tfvars" file to Git!
+
+cloudflare_api_token = "YOUR_CLOUDFLARE_API_TOKEN_HERE"
+cloudflare_zone_id   = "YOUR_CLOUDFLARE_ZONE_ID_HERE"
+tunnel_id            = "YOUR_CLOUDFLARE_TUNNEL_UUID_HERE"

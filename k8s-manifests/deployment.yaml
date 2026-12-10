@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-app
+  template:
+    metadata:
+      labels:
+        app: web-app
+    spec:
+      containers:
+      - name: web-app
+        # Baris image ini akan diubah otomatis oleh bot GitHub Actions nanti
+        image: aldincodes/web-app:107123e0e44b029e657fcbdb1292178f56f80a69
+        ports:
+        - containerPort: 80
