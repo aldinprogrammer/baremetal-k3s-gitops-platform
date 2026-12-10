@@ -131,8 +131,8 @@ Building and operating this stack on bare-metal surfaced several real-world prod
 
 
 ### Argo Rollouts Canary Deployment
-![Canary Rollout Healty](docs/screenshots/canary-rollout-status-healthy.png)
-![Canary Rollout Paused](docs/screenshots/canary-rollout-status-paused.png)
+![Canary Rollout Healty](docs/screenshots/cannary-rollout-status-healthy.png)
+![Canary Rollout Paused](docs/screenshots/cannary-rollout-status-paused.png)
 
 ---
 
